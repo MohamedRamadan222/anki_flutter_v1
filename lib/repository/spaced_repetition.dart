@@ -1,17 +1,17 @@
 import 'package:anki_flutter/data/models/card_model.dart';
 
-enum ReviewRatting { forget, good, easy }
+enum ReviewRating { forgot, good, easy }
 
 class SpacedRepetition {
-  static void applyReview(CardModel card, ReviewRatting rating) {
+  static void applyReview(CardModel card, ReviewRating rating) {
     switch (rating) {
-      case ReviewRatting.forget:
-        card.repetitions - 0;
+      case ReviewRating.forgot:
+        card.repetitions = 0;
         card.interval = 1;
         card.easeFactor = (card.easeFactor - 0.2).clamp(1.3, 2.5);
         break;
 
-      case ReviewRatting.good:
+      case ReviewRating.good:
         card.repetitions += 1;
         if (card.repetitions == 1) {
           card.interval = 1;
@@ -22,7 +22,7 @@ class SpacedRepetition {
         }
         break;
 
-      case ReviewRatting.easy:
+      case ReviewRating.easy:
         card.repetitions += 1;
         card.easeFactor = (card.easeFactor + 0.15).clamp(1.3, 3.0);
         if (card.repetitions <= 2) {
