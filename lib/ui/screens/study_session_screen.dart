@@ -16,6 +16,11 @@ class StudySessionScreen extends StatefulWidget {
 }
 
 class _StudySessionScreenState extends State<StudySessionScreen> {
+  static const _sage = Color(0xFF5B8A72);
+  static const _sageSoft = Color(0xFFE8F0EA);
+  static const _textDark = Color(0xFF2E3D36);
+  static const _textMuted = Color(0xFF8A9A93);
+
   bool _isFlipped = false;
   int _currentIndex = 0;
   late List<CardModel> _dueCards;
@@ -35,7 +40,13 @@ class _StudySessionScreenState extends State<StudySessionScreen> {
   Widget build(BuildContext context) {
     final isFinished = _currentIndex >= _dueCards.length;
     return Scaffold(
-      appBar: AppBar(title: Text('STUDY'), centerTitle: true),
+      appBar: AppBar(
+        title: Text(
+          widget.deck.name,
+          style: const TextStyle(fontWeight: FontWeight.w600, color: _textDark),
+        ),
+        centerTitle: true,
+      ),
       body: isFinished
           ? _buildFinishedView()
           : _buildCardView(_dueCards[_currentIndex]),
@@ -45,24 +56,41 @@ class _StudySessionScreenState extends State<StudySessionScreen> {
   Widget _buildFinishedView() {
     return Center(
       child: Padding(
-        padding: EdgeInsets.all(24),
+        padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.check_circle, color: Colors.green, size: 48),
-            const SizedBox(height: 12),
+            Container(
+              width: 72,
+              height: 72,
+              decoration: const BoxDecoration(color: _sageSoft, shape: BoxShape.circle),
+              child: const Icon(Icons.check_rounded, color: _sage, size: 36),
+            ),
+            const SizedBox(height: 20),
             const Text(
               'Session complete',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+              style: TextStyle(fontSize: 19, fontWeight: FontWeight.w600, color: _textDark),
             ),
             const SizedBox(height: 8),
-            const Text('You reviewed all due cards in this deck.'),
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: Text('back to deck'),
+            Text(
+              'You reviewed all due cards in this deck.',
+              style: TextStyle(color: _textMuted, fontSize: 14),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 28),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: _sage,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  elevation: 0,
+                ),
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Back to deck'),
+              ),
             ),
           ],
         ),
@@ -72,78 +100,118 @@ class _StudySessionScreenState extends State<StudySessionScreen> {
 
   Widget _buildCardView(CardModel card) {
     return Padding(
-      padding: EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
       child: Column(
         children: [
-          LinearProgressIndicator(value: _currentIndex / _dueCards.length),
-          const SizedBox(height: 8),
-          Text('${_currentIndex + 1} of ${_dueCards.length}'),
-          const SizedBox(height: 24),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: _currentIndex / _dueCards.length,
+              minHeight: 6,
+              backgroundColor: _sageSoft,
+              valueColor: const AlwaysStoppedAnimation(_sage),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            '${_currentIndex + 1} of ${_dueCards.length}',
+            style: TextStyle(color: _textMuted, fontSize: 13, fontWeight: FontWeight.w500),
+          ),
+          const SizedBox(height: 28),
 
-          GestureDetector(
-            onTap: () => setState(() => _isFlipped = !_isFlipped),
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: Colors.grey[200],
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Column(
-                children: [
-                  Text(
-                    card.question,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    textAlign: TextAlign.center,
+          Expanded(
+            child: GestureDetector(
+              onTap: () => setState(() => _isFlipped = !_isFlipped),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.grey.shade200),
+                ),
+                alignment: Alignment.center,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        card.question,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          color: _textDark,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      if (_isFlipped) ...[
+                        const SizedBox(height: 20),
+                        Container(height: 1, width: 60, color: _sageSoft),
+                        const SizedBox(height: 20),
+                        Text(
+                          card.answer,
+                          style: TextStyle(fontSize: 15, color: _textMuted),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ],
                   ),
-                  if (_isFlipped) ...[
-                    const SizedBox(height: 16),
-                    const Divider(),
-                    const SizedBox(height: 16),
-                    Text(
-                      card.answer,
-                      style: const TextStyle(fontSize: 16),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ],
+                ),
               ),
             ),
           ),
+
           if (!_isFlipped)
-            const Padding(
-              padding: EdgeInsets.only(top: 12),
+            Padding(
+              padding: const EdgeInsets.only(top: 14),
               child: Text(
                 'Tap card to reveal answer',
-                style: TextStyle(color: Colors.grey),
+                style: TextStyle(color: _textMuted, fontSize: 13),
               ),
             ),
 
-          const Spacer(),
+          const SizedBox(height: 20),
+
           if (_isFlipped)
             Row(
               children: [
                 Expanded(
                   child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.redAccent,
+                      side: const BorderSide(color: Colors.redAccent),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
                     onPressed: () => _submitReview(ReviewRating.forgot),
                     child: const Text('Forgot'),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 10),
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: () => _submitReview(ReviewRating.easy),
-                    child: const Text('Easy'),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: _sage,
+                      side: const BorderSide(color: _sage),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
                     onPressed: () => _submitReview(ReviewRating.good),
                     child: const Text('Good'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _sage,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      elevation: 0,
+                    ),
+                    onPressed: () => _submitReview(ReviewRating.easy),
+                    child: const Text('Easy'),
                   ),
                 ),
               ],

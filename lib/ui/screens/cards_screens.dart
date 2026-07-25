@@ -18,6 +18,11 @@ class CardsScreens extends StatefulWidget {
 }
 
 class _CardsScreensState extends State<CardsScreens> {
+  static const _sage = Color(0xFF5B8A72);
+  static const _sageSoft = Color(0xFFE8F0EA);
+  static const _textDark = Color(0xFF2E3D36);
+  static const _textMuted = Color(0xFF8A9A93);
+
   @override
   void initState() {
     super.initState();
@@ -29,44 +34,79 @@ class _CardsScreensState extends State<CardsScreens> {
     final answerController = TextEditingController();
     showModalBottomSheet(
       context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (ctx) => Padding(
         padding: EdgeInsets.only(
-          left: 16,
-          right: 16,
-          top: 16,
-          bottom: MediaQuery.of(ctx).viewInsets.bottom + 16,
+          left: 20,
+          right: 20,
+          top: 20,
+          bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            const Text(
+              'New card',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: _textDark),
+            ),
+            const SizedBox(height: 16),
             TextField(
               controller: questionController,
               autofocus: true,
-              decoration: const InputDecoration(labelText: 'question'),
+              decoration: InputDecoration(
+                hintText: 'Question',
+                filled: true,
+                fillColor: _sageSoft,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+              ),
             ),
-            SizedBox(height: 8),
+            const SizedBox(height: 10),
             TextField(
               controller: answerController,
-              autofocus: true,
-              decoration: const InputDecoration(labelText: 'answer'),
+              decoration: InputDecoration(
+                hintText: 'Answer',
+                filled: true,
+                fillColor: _sageSoft,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+              ),
             ),
-            const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: () {
-                if (questionController.text.trim().isEmpty ||
-                    answerController.text.trim().isEmpty) {
-                  return;
-                }
-                final card = CardModel()
-                  ..id = const Uuid().v4()
-                  ..deckId = widget.deck.id
-                  ..question = questionController.text.trim()
-                  ..answer = answerController.text.trim()
-                  ..dueDate = DateTime.now();
-                context.read<CardCubit>().addCard(card);
-                Navigator.pop(ctx);
-              },
-              child: const Text('add card'),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: _sage,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  elevation: 0,
+                ),
+                onPressed: () {
+                  if (questionController.text.trim().isEmpty ||
+                      answerController.text.trim().isEmpty) {
+                    return;
+                  }
+                  final card = CardModel()
+                    ..id = const Uuid().v4()
+                    ..deckId = widget.deck.id
+                    ..question = questionController.text.trim()
+                    ..answer = answerController.text.trim()
+                    ..dueDate = DateTime.now();
+                  context.read<CardCubit>().addCard(card);
+                  Navigator.pop(ctx);
+                },
+                child: const Text('Add card'),
+              ),
             ),
           ],
         ),
@@ -77,14 +117,21 @@ class _CardsScreensState extends State<CardsScreens> {
   void _showDeleteCardSheet(BuildContext context, CardModel card) {
     showModalBottomSheet(
       context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (ctx) => SafeArea(
-        child: ListTile(
-          leading: const Icon(Icons.delete, color: Colors.red),
-          title: const Text('delete card', style: TextStyle(color: Colors.red)),
-          onTap: () {
-            context.read<CardCubit>().deleteCard(card.id, card.deckId);
-            Navigator.pop(ctx);
-          },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: ListTile(
+            leading: const Icon(Icons.delete_outline, color: Colors.redAccent),
+            title: const Text('Delete card', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w500)),
+            onTap: () {
+              context.read<CardCubit>().deleteCard(card.id, card.deckId);
+              Navigator.pop(ctx);
+            },
+          ),
         ),
       ),
     );
@@ -93,36 +140,60 @@ class _CardsScreensState extends State<CardsScreens> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('card screen')),
+      appBar: AppBar(
+        title: Text(
+          widget.deck.name,
+          style: const TextStyle(fontWeight: FontWeight.w600, color: _textDark),
+        ),
+      ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(12),
-            child: ElevatedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => StudySessionScreen(deck: widget.deck),
-                  ),
-                );
-              },
-              child: Text('start review'),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            child: SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: _sage,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  elevation: 0,
+                ),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => StudySessionScreen(deck: widget.deck),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.play_arrow_rounded, size: 20),
+                label: const Text('Start review'),
+              ),
             ),
           ),
           Expanded(
             child: BlocBuilder<CardCubit, CardState>(
               builder: (context, state) {
                 if (state.status == CardStatus.loading) {
-                  return Center(child: CircularProgressIndicator());
+                  return Center(child: CircularProgressIndicator(color: _sage));
                 }
                 final cards = state.cards ?? [];
                 if (cards.isEmpty) {
-                  return const Center(
-                    child: Text('there is no cards in this deck yet'),
+                  return Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.note_add_outlined, size: 48, color: _textMuted),
+                        const SizedBox(height: 12),
+                        Text('No cards yet', style: TextStyle(color: _textMuted, fontSize: 15)),
+                      ],
+                    ),
                   );
                 }
                 return ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
                   itemCount: cards.length,
                   itemBuilder: (context, index) {
                     final card = cards[index];
@@ -140,8 +211,10 @@ class _CardsScreensState extends State<CardsScreens> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
+        backgroundColor: _sage,
+        elevation: 0,
         onPressed: () => _showAddCardSheet(context),
-        child: Icon(Icons.add),
+        child: const Icon(Icons.add, color: Colors.white),
       ),
     );
   }
